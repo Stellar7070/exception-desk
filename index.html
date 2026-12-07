@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Exception Desk — The inbox for everything your automations couldn't finish</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4f1;
+    --surface:#ffffff;
+    --surface-2:#e9ede8;
+    --ink:#15211c;
+    --ink-2:#44534c;
+    --line:#cfd8d1;
+    --accent:#0b6b5d;
+    --accent-ink:#ffffff;
+    --accent-soft:#d9ece7;
+    --amber:#92400e;
+    --amber-bg:#fef3c7;
+    --red:#991b1b;
+    --red-bg:#fee2e2;
+    --teal-bg:#ccfbf1;
+    --teal-ink:#115e59;
+    --shadow:0 1px 2px rgba(21,33,28,.06),0 8px 24px rgba(21,33,28,.06);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1512;
+      --surface:#17211c;
+      --surface-2:#1f2c25;
+      --ink:#e9efeb;
+      --ink-2:#a9bab0;
+      --line:#33443a;
+      --accent:#2fbfa8;
+      --accent-ink:#06231d;
+      --accent-soft:#123b33;
+      --amber:#fbbf24;
+      --amber-bg:#3a2a0a;
+      --red:#fca5a5;
+      --red-bg:#3d1515;
+      --teal-bg:#123b33;
+      --teal-ink:#5eead4;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input:not([type="checkbox"]),textarea{min-height:44px}
+  a{color:var(--accent);text-underline-offset:3px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px 56px}
+
+  /* Header */
+  header{padding:36px 0 8px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(2.4rem,6vw,3.9rem);line-height:1.02;margin:0 0 12px;font-weight:700;letter-spacing:-.01em}
+  .tagline{font-size:clamp(1.15rem,2.6vw,1.45rem);font-weight:600;line-height:1.3;margin:0 0 10px;max-width:42ch}
+  .sub{color:var(--ink-2);max-width:68ch;margin:0;font-size:1rem}
+  .companion{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
+  .companion div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.92rem;box-shadow:var(--shadow)}
+  .companion strong{color:var(--accent)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 22px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .stat .label{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px}
+  .stat .value{font-size:2rem;font-weight:800;line-height:1;margin:0;font-variant-numeric:tabular-nums}
+  .stat .hint{font-size:.85rem;color:var(--ink-2);margin:6px 0 0}
+  .stat.alert .value{color:var(--red)}
+  .stat.money .value{color:var(--accent)}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .panel h2{font-size:1.15rem;margin:0 0 4px;font-weight:800}
+  .panel .panel-sub{color:var(--ink-2);font-size:.9rem;margin:0 0 16px}
+  form .field{margin-bottom:13px}
+  label{display:block;font-weight:600;font-size:.88rem;margin-bottom:5px}
+  label .opt{font-weight:400;color:var(--ink-2)}
+  input[type="text"],input[type="number"],input[type="date"],input[type="search"],select,textarea{
+    width:100%;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:9px 11px}
+  textarea{min-height:64px;resize:vertical}
+  input::placeholder,textarea::placeholder{color:var(--ink-2);opacity:.85}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{appearance:none;border:1.5px solid transparent;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:.95rem}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);width:100%}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-small{padding:7px 12px;min-height:40px;font-size:.88rem;width:auto}
+  .btn-danger{background:var(--surface);color:var(--red);border-color:var(--line)}
+  .btn-danger.armed{background:var(--red);color:#fff;border-color:var(--red)}
+  @media (prefers-color-scheme: dark){.btn-danger.armed{color:#1a0505}}
+
+  /* Toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+  .toolbar .grow{flex:1 1 200px}
+  .toolbar .f{flex:0 1 170px}
+  .toolbar label{font-size:.8rem}
+  .exports{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .feedback{font-size:.9rem;color:var(--accent);font-weight:600;min-height:1.4em;margin:0 0 10px}
+  .feedback:empty{display:none}
+
+  /* Cards */
+  .list{display:flex;flex-direction:column;gap:12px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;background:var(--surface)}
+  .card.resolved{opacity:.72}
+  .card-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+  .badge.type{background:var(--teal-bg);color:var(--teal-ink);border-color:transparent}
+  .badge.u-critical{background:var(--red);color:#fff;border-color:transparent}
+  .badge.u-high{background:var(--red-bg);color:var(--red);border-color:transparent}
+  .badge.u-medium{background:var(--amber-bg);color:var(--amber);border-color:transparent}
+  .badge.status{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+  @media (prefers-color-scheme: dark){.badge.u-critical{color:#1a0505}}
+  .card h3{font-size:1.08rem;margin:0 0 2px;line-height:1.3}
+  .card .cust{color:var(--ink-2);font-size:.92rem;margin:0 0 10px}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px;margin:0 0 10px}
+  .meta div dt{font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0}
+  .meta div dd{margin:2px 0 0;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums}
+  .meta dd.overdue{color:var(--red)}
+  .meta dd.soon{color:var(--amber)}
+  .detail{font-size:.93rem;margin:0 0 6px}
+  .detail span{font-weight:700}
+  .proof{font-size:.88rem;color:var(--ink-2);margin:0 0 12px;background:var(--surface-2);border-radius:8px;padding:8px 11px}
+  .proof span{font-weight:700;color:var(--ink)}
+  .card-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:28px 20px;text-align:center;color:var(--ink-2)}
+  .empty strong{color:var(--ink);display:block;font-size:1.05rem;margin-bottom:4px}
+
+  /* Pricing */
+  section.pricing{margin-top:44px}
+  section.pricing h2{font-family:"Newsreader",Georgia,serif;font-size:clamp(1.7rem,4vw,2.3rem);margin:0 0 8px}
+  section.pricing .lead{color:var(--ink-2);max-width:66ch;margin:0 0 20px}
+  .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .plan.featured{border:2px solid var(--accent)}
+  .plan .pname{font-family:"IBM Plex Mono",monospace;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .plan .price{font-size:1.9rem;font-weight:800;line-height:1;margin:0}
+  .plan .per{color:var(--ink-2);font-size:.88rem;margin:4px 0 12px}
+  .plan ul{margin:0;padding-left:18px;font-size:.92rem;color:var(--ink-2);flex:1}
+  .plan li{margin-bottom:6px}
+  .plan li::marker{color:var(--accent)}
+  .setup{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline}
+  .setup h3{margin:0;font-size:1.05rem}
+  .setup p{margin:0;color:var(--ink-2);font-size:.93rem}
+  .setup strong{color:var(--ink)}
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--ink-2);font-size:.88rem;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  @media (max-width:960px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .layout{grid-template-columns:1fr}
+    .plans{grid-template-columns:repeat(2,1fr)}
+    .meta{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:560px){
+    .plans{grid-template-columns:1fr}
+    .row2{grid-template-columns:1fr}
+    .toolbar .f{flex:1 1 140px}
+    header{padding-top:26px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Exception Desk · Open-source core</p>
+    <h1>Exception Desk</h1>
+    <p class="tagline">The inbox for everything your automations couldn&rsquo;t finish.</p>
+    <p class="sub">Automations handle the routine. The failed payment, the expiring license, the lead nobody answered, the quote that went cold &mdash; those still need a person. Exception Desk gives every one of them an owner, a due date, a dollar amount at risk, and a next action, in one place.</p>
+    <div class="companion" aria-label="How Exception Desk fits with Agent Receipts">
+      <div><strong>Agent Receipts</strong> proves what your AI did.</div>
+      <div><strong>Exception Desk</strong> catches what still needs a human.</div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Desk totals" aria-live="polite">
+    <div class="stat">
+      <p class="label">Open exceptions</p>
+      <p class="value" id="stat-open">0</p>
+      <p class="hint">Waiting on a human right now</p>
+    </div>
+    <div class="stat money">
+      <p class="label">Dollars at risk</p>
+      <p class="value" id="stat-money">$0</p>
+      <p class="hint">Across all open exceptions</p>
+    </div>
+    <div class="stat alert">
+      <p class="label">Due soon / overdue</p>
+      <p class="value" id="stat-due">0</p>
+      <p class="hint" id="stat-due-hint">Due within 3 days, or past due</p>
+    </div>
+    <div class="stat">
+      <p class="label">Resolved</p>
+      <p class="value" id="stat-resolved">0</p>
+      <p class="hint">Cleared off the desk</p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- Add form -->
+    <section class="panel" aria-labelledby="add-heading">
+      <h2 id="add-heading">Add an exception</h2>
+      <p class="panel-sub">Anything automation started but couldn&rsquo;t finish belongs here.</p>
+      <form id="add-form" novalidate>
+        <div class="field">
+          <label for="f-type">Type</label>
+          <select id="f-type" required>
+            <option value="Failed payment">Failed payment</option>
+            <option value="Renewal — license / permit">Renewal — license / permit</option>
+            <option value="Renewal — insurance">Renewal — insurance</option>
+            <option value="Renewal — domain">Renewal — domain</option>
+            <option value="Missing document">Missing document</option>
+            <option value="Cold quote">Cold quote</option>
+            <option value="Unanswered lead">Unanswered lead</option>
+            <option value="Bad review">Bad review</option>
+            <option value="Booking problem">Booking problem</option>
+            <option value="Grant deadline">Grant deadline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-title">Title <span class="opt">(required)</span></label>
+          <input type="text" id="f-title" required placeholder="e.g. Card declined on monthly plan" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-customer">Customer / who it involves</label>
+          <input type="text" id="f-customer" placeholder="e.g. Johnson Landscaping" autocomplete="off">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-amount">Dollars at risk ($)</label>
+            <input type="number" id="f-amount" min="0" step="1" inputmode="numeric" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="f-due">Due date</label>
+            <input type="date" id="f-due">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-owner">Owner</label>
+            <input type="text" id="f-owner" placeholder="e.g. Edward" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-urgency">Urgency</label>
+            <select id="f-urgency">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select id="f-status">
+            <option value="Open" selected>Open</option>
+            <option value="In progress">In progress</option>
+            <option value="Waiting">Waiting on someone</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-next">Next action</label>
+          <input type="text" id="f-next" placeholder="e.g. Call customer for a new card" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-proof">Proof / evidence note</label>
+          <textarea id="f-proof" placeholder="e.g. Stripe notice Dec 4, invoice #1042, screenshot saved"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Add to the desk</button>
+        <p class="feedback" id="form-feedback" role="status"></p>
+      </form>
+    </section>
+
+    <!-- List -->
+    <section aria-labelledby="list-heading">
+      <div class="panel">
+        <h2 id="list-heading">On the desk</h2>
+        <p class="panel-sub" id="list-count">Showing all exceptions.</p>
+
+        <div class="toolbar" role="search">
+          <div class="grow">
+            <label for="q">Search</label>
+            <input type="search" id="q" placeholder="Title, customer, owner, next action…" autocomplete="off">
+          </div>
+          <div class="f">
+            <label for="flt-type">Type</label>
+            <select id="flt-type">
+              <option value="">All types</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="flt-status">Status</label>
+            <select id="flt-status">
+              <option value="">All statuses</option>
+              <option value="Open">Open</option>
+              <option value="In progress">In progress</option>
+              <option value="Waiting">Waiting</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="f">
+            <label for="flt-urgency">Urgency</label>
+            <select id="flt-urgency">
+              <option value="">All urgencies</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="exports">
+          <button type="button" class="btn btn-ghost btn-small" id="btn-json">Export JSON</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btn-csv">Export CSV</button>
+          <button type="button" class="btn btn-ghost btn-small" id="btn-copy">Copy summary</button>
+        </div>
+        <p class="feedback" id="export-feedback" role="status"></p>
+
+        <div class="list" id="list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Pricing -->
+  <section class="pricing" aria-labelledby="pricing-heading">
+    <h2 id="pricing-heading">Free to run yourself. Paid when you want it hosted and connected.</h2>
+    <p class="lead">The Exception Desk core is free and open source under the MIT license &mdash; run it on your own machine, change it, share it. The paid plans add hosting, sync, alerts, integrations, and reporting on top of the same desk.</p>
+    <div class="plans">
+      <article class="plan">
+        <p class="pname">Free Core</p>
+        <p class="price">$0</p>
+        <p class="per">MIT license, forever</p>
+        <ul>
+          <li>Exception inbox with owner, due date &amp; next action</li>
+          <li>Dollar-at-risk totals and overdue flags</li>
+          <li>Search and filter by type, status, urgency</li>
+          <li>JSON / CSV export</li>
+          <li>Runs locally, your data stays yours</li>
+        </ul>
+      </article>
+      <article class="plan featured">
+        <p class="pname">Pro</p>
+        <p class="price">$19</p>
+        <p class="per">per user / month</p>
+        <ul>
+          <li>Hosted workspace with cloud sync</li>
+          <li>Team seats and assignment</li>
+          <li>Due-date and overdue alerts</li>
+          <li>Everything in Free Core</li>
+        </ul>
+      </article>
+      <article class="plan">
+        <p class="pname">Business</p>
+        <p class="price">$49</p>
+        <p class="per">per month</p>
+        <ul>
+          <li>Integrations with the tools you already use</li>
+          <li>AI follow-up drafts for leads, quotes &amp; reviews</li>
+          <li>Weekly exception reports</li>
+          <li>Everything in Pro</li>
+        </ul>
+      </article>
+      <article class="plan">
+        <p class="pname">Agency</p>
+        <p class="price">$129</p>
+        <p class="per">per month</p>
+        <ul>
+          <li>Desks for multiple clients</li>
+          <li>Client-ready exception reports</li>
+          <li>Proof your team follows up on what automation misses</li>
+          <li>Everything in Business</li>
+        </ul>
+      </article>
+    </div>
+    <div class="setup">
+      <h3>Done-for-you setup — $499</h3>
+      <p>We set up your Exception Desk, load your open items, and connect your first workflow.</p>
+      <p><strong>AI Ready Agents:</strong> $49 / $129 / $299 per month &mdash; agents that do the routine work, with Exception Desk catching what they can&rsquo;t finish.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Exception Desk — an <strong>AI Ready Hub</strong> product by Dressmor, LLC.</span>
+    <span>Free core released under the MIT license.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  function isoDaysFromNow(n){
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toISOString().slice(0,10);
+  }
+  function todayISO(){ return isoDaysFromNow(0); }
+
+  var idCounter = 100;
+  function nextId(){ idCounter += 1; return "ex-" + idCounter; }
+
+  // Realistic starter desk — dates are set relative to today so
+  // overdue / due-soon flags always read correctly.
+  var items = [
+    { id: nextId(), type:"Failed payment", title:"Card declined on monthly care plan", customer:"Johnson Landscaping", amount:129, owner:"Edward", due: isoDaysFromNow(-2), urgency:"High", status:"Open", next:"Call for an updated card, then re-run the charge", proof:"Payment processor decline notice; invoice #1042 unpaid" },
+    { id: nextId(), type:"Renewal — domain", title:"Domain kidscavefamily.com renews soon", customer:"Kids Cave Family Child Care", amount:22, owner:"Edward", due: isoDaysFromNow(12), urgency:"Medium", status:"Open", next:"Confirm renewal invoice is paid before the deadline", proof:"Registrar expiry notice on file; invoice INV-1039 sent" },
+    { id: nextId(), type:"Unanswered lead", title:"Website inquiry from Saturday, no reply yet", customer:"New lead — Tacoma homeowner", amount:499, owner:"Edward", due: isoDaysFromNow(0), urgency:"Critical", status:"Open", next:"Send the first reply and offer two call times", proof:"Contact form entry timestamped Saturday 6:42 PM" },
+    { id: nextId(), type:"Cold quote", title:"Quote sent 9 days ago, no answer", customer:"Sierra's Cleaning Co", amount:300, owner:"Edward", due: isoDaysFromNow(1), urgency:"High", status:"In progress", next:"Send a short follow-up with one clear next step", proof:"Quote PDF and original email thread saved" },
+    { id: nextId(), type:"Renewal — insurance", title:"Business liability policy expires this month", customer:"Dressmor, LLC", amount:0, owner:"Dena", due: isoDaysFromNow(6), urgency:"High", status:"Open", next:"Get renewal quote and confirm coverage dates", proof:"Current policy declarations page on file" },
+    { id: nextId(), type:"Missing document", title:"W-9 requested by client, not yet sent", customer:"Handyman Q Repair & Remodel", amount:850, owner:"Edward", due: isoDaysFromNow(2), urgency:"Medium", status:"Waiting", next:"Send signed W-9 and confirm receipt", proof:"Client email requesting the form, received this week" },
+    { id: nextId(), type:"Bad review", title:"2-star review mentions a missed callback", customer:"Google Business Profile", amount:0, owner:"Edward", due: isoDaysFromNow(3), urgency:"Medium", status:"Open", next:"Reply publicly, then call the customer directly", proof:"Review text and date captured in the profile inbox" },
+    { id: nextId(), type:"Grant deadline", title:"Grant application closes this week", customer:"Verizon Digital Ready $10,000", amount:10000, owner:"Edward", due: isoDaysFromNow(4), urgency:"Critical", status:"In progress", next:"Finish the two required courses to unlock the application", proof:"Program page lists course completion as the unlock step" },
+    { id: nextId(), type:"Booking problem", title:"Double-booked consult slot needs a move", customer:"Tim's Mobile Mechanic", amount:149, owner:"Edward", due: isoDaysFromNow(-5), urgency:"Medium", status:"Resolved", next:"Done — customer moved to Thursday 10 AM", proof:"Calendar updated and confirmation message sent" }
+  ];
+
+  var els = {
+    list: document.getElementById("list"),
+    listCount: document.getElementById("list-count"),
+    q: document.getElementById("q"),
+    fltType: document.getElementById("flt-type"),
+    fltStatus: document.getElementById("flt-status"),
+    fltUrgency: document.getElementById("flt-urgency"),
+    statOpen: document.getElementById("stat-open"),
+    statMoney: document.getElementById("stat-money"),
+    statDue: document.getElementById("stat-due"),
+    statDueHint: document.getElementById("stat-due-hint"),
+    statResolved: document.getElementById("stat-resolved"),
+    formFeedback: document.getElementById("form-feedback"),
+    exportFeedback: document.getElementById("export-feedback")
+  };
+
+  // Populate the type filter from the form's type list.
+  var typeSelect = document.getElementById("f-type");
+  for (var i = 0; i < typeSelect.options.length; i++){
+    var opt = document.createElement("option");
+    opt.value = typeSelect.options[i].value;
+    opt.textContent = typeSelect.options[i].textContent;
+    els.fltType.appendChild(opt);
+  }
+  document.getElementById("f-due").value = isoDaysFromNow(2);
+
+  function money(n){
+    return "$" + Number(n || 0).toLocaleString("en-US");
+  }
+  function fmtDate(iso){
+    if (!iso) return "No date set";
+    var parts = iso.split("-");
+    var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+  }
+  function dueState(item){
+    if (item.status === "Resolved" || !item.due) return "";
+    var today = todayISO();
+    if (item.due < today) return "overdue";
+    var soon = isoDaysFromNow(3);
+    if (item.due <= soon) return "soon";
+    return "";
+  }
+  function dueLabel(item){
+    var state = dueState(item);
+    if (state === "overdue") return fmtDate(item.due) + " — overdue";
+    if (state === "soon") return fmtDate(item.due) + " — due soon";
+    return fmtDate(item.due);
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+
+  function filtered(){
+    var q = els.q.value.trim().toLowerCase();
+    return items.filter(function(it){
+      if (els.fltType.value && it.type !== els.fltType.value) return false;
+      if (els.fltStatus.value && it.status !== els.fltStatus.value) return false;
+      if (els.fltUrgency.value && it.urgency !== els.fltUrgency.value) return false;
+      if (q){
+        var hay = (it.title + " " + it.customer + " " + it.owner + " " + it.next + " " + it.type).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderStats(){
+    var open = items.filter(function(it){ return it.status !== "Resolved"; });
+    var resolved = items.length - open.length;
+    var atRisk = open.reduce(function(sum, it){ return sum + (Number(it.amount) || 0); }, 0);
+    var dueCount = 0, overdueCount = 0;
+    open.forEach(function(it){
+      var s = dueState(it);
+      if (s === "overdue"){ dueCount++; overdueCount++; }
+      else if (s === "soon"){ dueCount++; }
+    });
+    els.statOpen.textContent = open.length;
+    els.statMoney.textContent = money(atRisk);
+    els.statDue.textContent = dueCount;
+    els.statResolved.textContent = resolved;
+    els.statDueHint.textContent = overdueCount > 0
+      ? overdueCount + (overdueCount === 1 ? " is" : " are") + " already overdue"
+      : "Due within 3 days, or past due";
+  }
+
+  function render(){
+    renderStats();
+    var view = filtered();
+    var anyFilter = els.q.value || els.fltType.value || els.fltStatus.value || els.fltUrgency.value;
+    els.listCount.textContent = anyFilter
+      ? "Showing " + view.length + " of " + items.length + " exceptions."
+      : "Showing all " + items.length + " exceptions.";
+
+    if (view.length === 0){
+      els.list.innerHTML = '<div class="empty"><strong>Nothing matches.</strong>' +
+        (items.length === 0
+          ? "The desk is empty. Add the first exception with the form."
+          : "Try a different search or clear a filter.") + "</div>";
+      return;
+    }
+
+    els.list.innerHTML = view.map(function(it){
+      var state = dueState(it);
+      var dueCls = state === "overdue" ? "overdue" : (state === "soon" ? "soon" : "");
+      var resolved = it.status === "Resolved";
+      var html = '<article class="card' + (resolved ? " resolved" : "") + '" data-id="' + it.id + '">';
+      html += '<div class="card-top">';
+      html += '<span class="badge type">' + esc(it.type) + '</span>';
+      html += '<span class="badge u-' + esc(it.urgency.toLowerCase()) + '">' + esc(it.urgency) + '</span>';
+      html += '<span class="badge status">' + esc(it.status) + '</span>';
+      html += '</div>';
+      html += '<h3>' + esc(it.title) + '</h3>';
+      if (it.customer) html += '<p class="cust">' + esc(it.customer) + '</p>';
+      html += '<dl class="meta">';
+      html += '<div><dt>At risk</dt><dd>' + (Number(it.amount) > 0 ? money(it.amount) : "—") + '</dd></div>';
+      html += '<div><dt>Owner</dt><dd>' + esc(it.owner || "Unassigned") + '</dd></div>';
+      html += '<div><dt>Due</dt><dd class="' + dueCls + '">' + esc(dueLabel(it)) + '</dd></div>';
+      html += '<div><dt>Status</dt><dd>' + esc(it.status) + '</dd></div>';
+      html += '</dl>';
+      if (it.next) html += '<p class="detail"><span>Next action:</span> ' + esc(it.next) + '</p>';
+      if (it.proof) html += '<p class="proof"><span>Proof / evidence:</span> ' + esc(it.proof) + '</p>';
+      html += '<div class="card-actions">';
+      html += '<button type="button" class="btn btn-ghost btn-small" data-action="toggle" data-id="' + it.id + '">' + (resolved ? "Reopen" : "Mark resolved") + '</button>';
+      html += '<button type="button" class="btn btn-danger btn-small" data-action="delete" data-id="' + it.id + '">Delete</button>';
+      html += '</div></article>';
+      return html;
+    }).join("");
+  }
+
+  // List actions (resolve / reopen, two-step delete)
+  var armedDelete = null;
+  els.list.addEventListener("click", function(ev){
+    var btn = ev.target.closest("button[data-action]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-id");
+    var action = btn.getAttribute("data-action");
+    if (action === "toggle"){
+      for (var i = 0; i < items.length; i++){
+        if (items[i].id === id){
+          items[i].status = items[i].status === "Resolved" ? "Open" : "Resolved";
+          break;
+        }
+      }
+      armedDelete = null;
+      render();
+    } else if (action === "delete"){
+      if (armedDelete === id){
+        items = items.filter(function(it){ return it.id !== id; });
+        armedDelete = null;
+        render();
+      } else {
+        armedDelete = id;
+        render();
+        var confirmBtn = els.list.querySelector('button[data-action="delete"][data-id="' + id + '"]');
+        if (confirmBtn){
+          confirmBtn.textContent = "Tap again to delete";
+          confirmBtn.classList.add("armed");
+          confirmBtn.focus();
+        }
+      }
+    }
+  });
+
+  // Filters
+  ["input","change"].forEach(function(evt){
+    els.q.addEventListener(evt, render);
+    els.fltType.addEventListener(evt, render);
+    els.fltStatus.addEventListener(evt, render);
+    els.fltUrgency.addEventListener(evt, render);
+  });
+
+  // Add form
+  document.getElementById("add-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var title = document.getElementById("f-title").value.trim();
+    if (!title){
+      els.formFeedback.textContent = "Give the exception a title first.";
+      document.getElementById("f-title").focus();
+      return;
+    }
+    var amountRaw = document.getElementById("f-amount").value;
+    items.unshift({
+      id: nextId(),
+      type: document.getElementById("f-type").value,
+      title: title,
+      customer: document.getElementById("f-customer").value.trim(),
+      amount: amountRaw === "" ? 0 : Math.max(0, Number(amountRaw) || 0),
+      owner: document.getElementById("f-owner").value.trim(),
+      due: document.getElementById("f-due").value || "",
+      urgency: document.getElementById("f-urgency").value,
+      status: document.getElementById("f-status").value,
+      next: document.getElementById("f-next").value.trim(),
+      proof: document.getElementById("f-proof").value.trim()
+    });
+    ev.target.reset();
+    document.getElementById("f-urgency").value = "Medium";
+    document.getElementById("f-status").value = "Open";
+    document.getElementById("f-due").value = isoDaysFromNow(2);
+    armedDelete = null;
+    render();
+    els.formFeedback.textContent = "Added to the desk: " + title;
+    els.q.value = ""; els.fltType.value = ""; els.fltStatus.value = ""; els.fltUrgency.value = "";
+    render();
+  });
+
+  // Exports
+  function download(filename, text, mime){
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  }
+  function csvCell(v){
+    var s = String(v == null ? "" : v);
+    if (/[",\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+    return s;
+  }
+  document.getElementById("btn-json").addEventListener("click", function(){
+    download("exception-desk.json", JSON.stringify(items, null, 2), "application/json");
+    els.exportFeedback.textContent = "JSON export downloaded (" + items.length + " exceptions).";
+  });
+  document.getElementById("btn-csv").addEventListener("click", function(){
+    var head = ["Type","Title","Customer","Dollars at risk","Owner","Due date","Urgency","Status","Next action","Proof / evidence"];
+    var rows = items.map(function(it){
+      return [it.type, it.title, it.customer, it.amount, it.owner, it.due, it.urgency, it.status, it.next, it.proof].map(csvCell).join(",");
+    });
+    download("exception-desk.csv", head.join(",") + "\n" + rows.join("\n"), "text/csv");
+    els.exportFeedback.textContent = "CSV export downloaded (" + items.length + " exceptions).";
+  });
+  document.getElementById("btn-copy").addEventListener("click", function(){
+    var open = items.filter(function(it){ return it.status !== "Resolved"; });
+    var atRisk = open.reduce(function(s, it){ return s + (Number(it.amount) || 0); }, 0);
+    var lines = [];
+    lines.push("Exception Desk — summary");
+    lines.push("Open: " + open.length + " · At risk: " + money(atRisk) + " · Resolved: " + (items.length - open.length));
+    lines.push("");
+    open.forEach(function(it){
+      lines.push("• [" + it.urgency + "] " + it.title + (it.customer ? " — " + it.customer : "") +
+        " · " + (Number(it.amount) > 0 ? money(it.amount) : "no $ set") +
+        " · due " + fmtDate(it.due) + " · owner: " + (it.owner || "unassigned") +
+        " · next: " + (it.next || "—"));
+    });
+    var text = lines.join("\n");
+    function done(){ els.exportFeedback.textContent = "Summary copied — paste it anywhere."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly","");
+      ta.style.position = "absolute"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ els.exportFeedback.textContent = "Copy was blocked by the browser — use Export instead."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
